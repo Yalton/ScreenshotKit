@@ -30,6 +30,17 @@ public partial class ScreenshotManager : CanvasLayer
     // timer hiding the new text early.
     private int _toastGen = 0;
 
+    // Testability seam: fires the instant a capture is attempted (successful or not),
+    // always strictly before ShowToast() runs below. Headless execution can't otherwise
+    // distinguish "capture attempted before the toast is shown" from a swapped ordering by
+    // watching CaptureNow()'s external effects alone — it runs synchronously start-to-finish
+    // with no yield point a test could interleave with. Internal, like _toastLabel: not part
+    // of the module's host-facing API, only visible to code compiled into the same assembly
+    // (e.g. the demo harness).
+#nullable enable
+    internal event Action? CaptureAttempted;
+#nullable restore
+
     public override void _EnterTree()
     {
         Instance = this;
@@ -107,6 +118,7 @@ public partial class ScreenshotManager : CanvasLayer
         }
 
         var image = GetViewport().GetTexture().GetImage();
+        CaptureAttempted?.Invoke();
         if (image == null || image.IsEmpty())
         {
             Log.Error(ModuleName, "Screenshot failed: viewport returned no image");

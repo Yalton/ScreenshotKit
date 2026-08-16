@@ -86,9 +86,13 @@ observable: the singleton resolves, the toast label is wired through
 `node_paths`, the computed path lands under the configured
 `OutputDirectory`, that directory gets created, the hardcoded default
 (`user://screenshots/`) is never touched, repeated captures compute distinct
-paths, and the toast's generation-token hide-countdown restart still works
-correctly. If you need to verify actual image output, do it in a windowed
-(non-`--headless`) run.
+paths, the toast's generation-token hide-countdown restart still works
+correctly, and — via the internal `CaptureAttempted` testability seam (see
+`ScreenshotManager.cs`, not part of the host-facing API) — that the capture
+is genuinely attempted before the toast is shown on every call, not just
+observed to have the right final state. **Image content itself remains the
+one thing this gate cannot verify** — if you need to check actual pixel
+output, do it in a windowed (non-`--headless`) run.
 
 Three couplings were cut to make this a standalone, dependency-free module —
 plus a fourth found by sweeping past what the extraction catalog's row
