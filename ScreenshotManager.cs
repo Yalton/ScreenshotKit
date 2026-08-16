@@ -12,8 +12,20 @@ public partial class ScreenshotManager : CanvasLayer
     private const string ModuleName = "ScreenshotManager";
     private const double ToastSeconds = 2.0;
 
-    /// <summary>Directory screenshots are written to. Must end with '/'.</summary>
-    [Export] public string OutputDirectory { get; set; } = "user://screenshots/";
+    private string _outputDirectory = "user://screenshots/";
+
+    /// <summary>
+    /// Directory screenshots are written to. A trailing '/' is appended
+    /// automatically if the assigned value is missing one, so e.g.
+    /// "user://screenshots" (no trailing slash) writes inside the directory
+    /// instead of producing a malformed sibling path.
+    /// </summary>
+    [Export]
+    public string OutputDirectory
+    {
+        get => _outputDirectory;
+        set => _outputDirectory = string.IsNullOrEmpty(value) || value.EndsWith('/') ? value : value + "/";
+    }
 
 #nullable enable
     [Export] internal Label? _toastLabel;
@@ -81,7 +93,12 @@ public partial class ScreenshotManager : CanvasLayer
         if (_toastLabel is { Visible: true })
         {
             _toastLabel.Visible = false;
-            await ToSignal(RenderingServer.Singleton, RenderingServerInstance.SignalName.FramePostDraw);
+            // FramePostDraw never fires on a headless build (no renderer to draw a frame),
+            // so awaiting it there would strand this continuation forever. This path is only
+            // reachable via the F12 _Input handler with a toast already visible, but
+            // async void means nothing blocks on it either way — skip the wait headless.
+            if (DisplayServer.GetName() != "headless")
+                await ToSignal(RenderingServer.Singleton, RenderingServerInstance.SignalName.FramePostDraw);
         }
         CaptureNow();
     }
