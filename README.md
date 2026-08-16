@@ -23,6 +23,24 @@ That means **the addon must be installed at `res://addons/ScreenshotKit/`
 exactly** — the scene's `ext_resource` script path is baked in at that
 location.
 
+## Install
+
+The repository is private, so whoever installs it needs access to
+`repo.billbert.co`.
+
+As a submodule, if you want `git pull` to bring updates:
+
+```bash
+git submodule add git@repo.billbert.co:yalt/ScreenshotKit.git addons/ScreenshotKit
+```
+
+Or copy the folder into `res://addons/ScreenshotKit/`. There is no build step and no
+dependencies, so a plain copy works exactly as well and is easier to edit in
+place — which the porting caveats below assume you may want to.
+
+If you already committed the folder inline, `git rm -r --cached addons/ScreenshotKit`
+first; `git submodule add` refuses a path that is already in the index.
+
 ## Setup
 
 1. Copy this folder to `res://addons/ScreenshotKit/`.
