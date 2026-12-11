@@ -1,0 +1,19 @@
+name: ScreenshotKit
+ecosystem: godot-csharp
+version: 0.1.0
+summary: "Hotkey and code screenshots saved as PNG with an on-screen toast."
+replaces:
+  - "a screenshot key that saves a PNG"
+  - "taking screenshots from code for photo mode"
+  - "a toast message after a screenshot is saved"
+install: "git submodule add git@repo.billbert.co:artifactory/ScreenshotKit.git addons/ScreenshotKit"
+setup:
+  - "project.godot [autoload]: ScreenshotManager=\"*res://addons/ScreenshotKit/screenshot_manager.tscn\""
+  - "project.godot [input]: a screenshot action (for example F12)"
+entry:
+  - "ScreenshotManager.Instance"
+  - "ScreenshotManager.CaptureNow"
+liveness: "[ScreenshotKit] live"
+docs: README.md
+example: README.md#wiring
+test: "godot --headless --path ../ScreenshotKit.demo -- --smoke"

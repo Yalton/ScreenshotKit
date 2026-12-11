@@ -25,25 +25,47 @@ location.
 
 ## Install
 
-The repository is private, so whoever installs it needs access to
-`repo.billbert.co`.
-
-As a submodule, if you want `git pull` to bring updates:
-
 ```bash
-git submodule add git@repo.billbert.co:yalt/ScreenshotKit.git addons/ScreenshotKit
+git submodule add git@repo.billbert.co:artifactory/ScreenshotKit.git addons/ScreenshotKit
 ```
 
-Or copy the folder into `res://addons/ScreenshotKit/`. There is no build step and no
-dependencies, so a plain copy works exactly as well and is easier to edit in
-place — which the porting caveats below assume you may want to.
+Submodule only: do not copy or edit the kit's files. If you already committed the
+folder inline, `git rm -r --cached addons/ScreenshotKit` first; `git submodule add`
+refuses a path that is already in the index.
 
-If you already committed the folder inline, `git rm -r --cached addons/ScreenshotKit`
-first; `git submodule add` refuses a path that is already in the index.
+## Wiring
+
+Register the autoload as the scene, and add a `screenshot` input action (see
+Setup for an F12 binding):
+
+```ini
+[autoload]
+ScreenshotManager="*res://addons/ScreenshotKit/screenshot_manager.tscn"
+```
+
+Pressing the `screenshot` action now saves a PNG. To capture from code:
+
+```csharp
+using Godot;
+using ScreenshotKit;
+
+public partial class PhotoMode : Node
+{
+    public void TakePhoto()
+    {
+        // The autoload already printed "[ScreenshotKit] live".
+        string path = ScreenshotManager.Instance.CaptureNow();
+        GD.Print($"saved {path}");
+    }
+}
+```
+
+Running the game prints `[ScreenshotKit] live` once, when the autoload enters
+the tree.
 
 ## Setup
 
-1. Copy this folder to `res://addons/ScreenshotKit/`.
+1. Install the submodule (see Install).
 2. Register the autoload as the **scene**:
    ```ini
    [autoload]

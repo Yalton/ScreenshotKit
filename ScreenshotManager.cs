@@ -56,6 +56,7 @@ public partial class ScreenshotManager : CanvasLayer
     public override void _EnterTree()
     {
         Instance = this;
+        GD.Print("[ScreenshotKit] live");
         base._EnterTree();
     }
 
